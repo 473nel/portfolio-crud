@@ -1,7 +1,7 @@
-# Portfolio Manager — PHP + MySQL CRUD app
+﻿# Portfolio Manager â€” PHP + MySQL CRUD app
 
 A working full-stack CRUD application for the *Full stack CRUD app* assignment
-(CIT/CM SEM1_2025 — Deployment and DevOps). It stores the three projects from the
+(CIT/CM SEM1_2025 â€” Deployment and DevOps). It stores the three projects from the
 personal-website assignment in MySQL and turns the old contact form into a real
 inbox, so the front-end work from the previous module is now backed by a database.
 
@@ -45,7 +45,7 @@ Open <http://localhost:8080/public/index.php>.
 What the compose file does:
 
 - `app` builds `php:8.2-apache` with `pdo_mysql`, serves only `public/` as the document root, and reads the database settings from environment variables.
-- `db` runs MySQL 8 with `utf8mb4`, and imports `docker/init/01-schema.sql` the first time the volume is created — tables plus the three starter projects, so the app is usable without running `install.php`.
+- `db` runs MySQL 8 with `utf8mb4`, and imports `docker/init/01-schema.sql` the first time the volume is created â€” tables plus the three starter projects, so the app is usable without running `install.php`.
 - Passwords in `docker-compose.yml` are placeholders. Move them to a `.env` file before exposing anything.
 
 A single container against an existing database:
@@ -61,22 +61,22 @@ docker run --rm -p 8080:80 \
 **Verification status:** the compose file parses as valid YAML, the init SQL was executed
 against MariaDB 10.4 and produced both tables plus three rows, and the app was confirmed to
 connect with a restricted `app` user supplied only through environment variables. The
-`docker build` itself was **not** run — Docker is not installed on the machine this was
-developed on — so the image build is the one unverified step.
+`docker build` itself was **not** run â€” Docker is not installed on the machine this was
+developed on â€” so the image build is the one unverified step.
 
 ## Deploy to Render (free tier)
 
 `render.yaml` is a Render blueprint for a Docker web service.
 
 1. Push this repository to GitHub (done).
-2. Open <https://dashboard.render.com/blueprints> → **New Blueprint Instance** → choose this repo.
+2. Open <https://dashboard.render.com/blueprints> â†’ **New Blueprint Instance** â†’ choose this repo.
 3. Render reads `render.yaml` and asks for the five database values. Paste them from the Aiven
-   console (**Overview → Connection information**): host, port, database (`defaultdb`), user, password.
+   console (**Overview â†’ Connection information**): host, port, database (`defaultdb`), user, password.
 4. Click **Apply**. The first build takes a few minutes.
-5. The app is served at `https://<service-name>.onrender.com/public/index.php`.
+5. The app is served at the root of the service URL, `https://<service-name>.onrender.com/`, because the container's document root is `public/`. `https://<service-name>.onrender.com/health.php` reports the database state.
 
 `certs/aiven-ca.pem` is committed because it is a public certificate, not a secret. The database
-password is not in the repository — it exists only in Render's environment variables and in the
+password is not in the repository â€” it exists only in Render's environment variables and in the
 git-ignored `config.local.php` used for local development.
 
 If the database is new, import the schema once: `sql/portfolio_crud.sql` contains both tables and
@@ -113,13 +113,13 @@ Nothing is hard-coded per machine, so the same files run locally and on a host.
 The deployment half of the assignment expects a managed database, not just localhost. This app
 supports one without changing any code.
 
-1. In the Aiven console, open the MySQL service → **Overview** → **Connection information**.
+1. In the Aiven console, open the MySQL service â†’ **Overview** â†’ **Connection information**.
    Note the host, port, user, password and database name (usually `defaultdb`).
 2. Download the **CA certificate** and save it as `certs/ca.pem`.
 3. Copy `config.example.php` to `config.local.php` and fill in those values. Keep
    `ssl_ca` pointing at the certificate; `ssl_verify` stays `true`.
 4. Import `db/schema.sql` with Aiven's query editor or MySQL Workbench. The file creates tables
-   only — it never runs `CREATE DATABASE` — so it works on a managed instance.
+   only â€” it never runs `CREATE DATABASE` â€” so it works on a managed instance.
 5. Open the app. The rows you see are now coming from the hosted database.
 
 `config.local.php` and `certs/*.pem` are git-ignored by design: the password and the certificate
@@ -146,25 +146,25 @@ belong to the machine, not to the repository. The connection uses TLS (TLSv1.3 a
 - **URL normalisation**: only `http`/`https` links are stored, so a record cannot place `javascript:` in an `href`.
 - **Server-side validation** for required fields, lengths and email format. The browser `required` attributes are a convenience, not the check.
 - **UTF-8 everywhere**: `utf8mb4` tables and PDO charset, so accented names and emoji survive the round trip.
-- **Failures are visible**: if MySQL is down, the page returns HTTP 500 with a readable message naming the host, port, user and database, and the XAMPP control panel step — no silent blank table.
+- **Failures are visible**: if MySQL is down, the page returns HTTP 500 with a readable message naming the host, port, user and database, and the XAMPP control panel step â€” no silent blank table.
 
 ## Verified behaviour
 
 Checked against a disposable MariaDB instance plus `php -S` (24 assertions), then again under real Apache 2.4 + MariaDB 10.4 at `http://localhost/portfolio-crud/` (23 assertions):
 
-- list, create, edit, delete a project; row counts go 3 → 4 → 3
+- list, create, edit, delete a project; row counts go 3 â†’ 4 â†’ 3
 - search returns 1 row for `JavaScript`, 0 for an unknown term
 - public form inserts a message; inbox shows it; mark read; delete
-- invalid CSRF token → 403; unknown project id → redirect with flash
-- empty title/summary → validation errors instead of a database write
+- invalid CSRF token â†’ 403; unknown project id â†’ redirect with flash
+- empty title/summary â†’ validation errors instead of a database write
 - `<script>` in a title is escaped, not emitted
-- database stopped → HTTP 500 with the connection hint, no credentials leaked
+- database stopped â†’ HTTP 500 with the connection hint, no credentials leaked
 
 Not covered: authentication (see Limitations), and the app was not run behind Apache or on a remote host.
 
 ## Deploying (the DevOps half)
 
-1. **Export the schema** from phpMyAdmin (`portfolio_crud` → Export → SQL) and commit it. `db/schema.sql` is the same file.
+1. **Export the schema** from phpMyAdmin (`portfolio_crud` â†’ Export â†’ SQL) and commit it. `db/schema.sql` is the same file.
 2. **Pick a PHP/MySQL host** (InfinityFree, Railway, a campus server, or a small VPS with Apache + PHP-FPM + MariaDB).
 3. **Set the environment variables** above to the host's credentials; never commit a real password.
 4. **Upload** the folder (FTP or `git pull` on the server) with the document root pointing at `public/`.
@@ -193,20 +193,21 @@ Then open the Pull Request as before.
 
 ```
 portfolio-crud/
-├── config.php                  connection settings from environment
-├── install.php                 creates database, tables, seed rows
-├── db/schema.sql               the same schema for phpMyAdmin import
-├── lib/
-│   ├── bootstrap.php           session + includes
-│   ├── db.php                  shared PDO connection
-│   ├── helpers.php             escaping, CSRF, flash, layout
-│   ├── ProjectRepository.php   project CRUD + validation
-│   └── MessageRepository.php   message CRUD + validation
-└── public/
-    ├── index.php               list + search
-    ├── project_form.php        create / edit
-    ├── project_delete.php      confirm + delete
-    ├── messages.php            inbox, mark read, delete
-    ├── contact.php             public create form
-    └── assets/style.css
+â”œâ”€â”€ config.php                  connection settings from environment
+â”œâ”€â”€ install.php                 creates database, tables, seed rows
+â”œâ”€â”€ db/schema.sql               the same schema for phpMyAdmin import
+â”œâ”€â”€ lib/
+â”‚   â”œâ”€â”€ bootstrap.php           session + includes
+â”‚   â”œâ”€â”€ db.php                  shared PDO connection
+â”‚   â”œâ”€â”€ helpers.php             escaping, CSRF, flash, layout
+â”‚   â”œâ”€â”€ ProjectRepository.php   project CRUD + validation
+â”‚   â””â”€â”€ MessageRepository.php   message CRUD + validation
+â””â”€â”€ public/
+    â”œâ”€â”€ index.php               list + search
+    â”œâ”€â”€ project_form.php        create / edit
+    â”œâ”€â”€ project_delete.php      confirm + delete
+    â”œâ”€â”€ messages.php            inbox, mark read, delete
+    â”œâ”€â”€ contact.php             public create form
+    â””â”€â”€ assets/style.css
 ```
+
