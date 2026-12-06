@@ -1,0 +1,27 @@
+# Render blueprint — free-tier Docker web service.
+# Import this repository at https://dashboard.render.com/blueprints
+# and paste the database values when prompted (they are not stored in git).
+
+services:
+  - type: web
+    name: portfolio-crud
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /public/index.php
+    envVars:
+      - key: CRUD_DB_HOST
+        sync: false
+      - key: CRUD_DB_PORT
+        sync: false
+      - key: CRUD_DB_NAME
+        sync: false
+      - key: CRUD_DB_USER
+        sync: false
+      - key: CRUD_DB_PASS
+        sync: false
+      - key: CRUD_DB_SSL_CA
+        value: /var/www/html/certs/aiven-ca.pem
+      - key: CRUD_DB_SSL_VERIFY
+        value: "true"
