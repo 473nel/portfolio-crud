@@ -1,0 +1,43 @@
+services:
+  app:
+    build: .
+    image: portfolio-crud:local
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      CRUD_DB_HOST: db
+      CRUD_DB_PORT: "3306"
+      CRUD_DB_NAME: portfolio_crud
+      CRUD_DB_USER: app
+      CRUD_DB_PASS: change-me-in-.env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Mount the source for development; remove both lines for an immutable image.
+      - ./public:/var/www/html/public:ro
+      - ./lib:/var/www/html/lib:ro
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root-change-me
+      MYSQL_DATABASE: portfolio_crud
+      MYSQL_USER: app
+      MYSQL_PASSWORD: change-me-in-.env
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "app", "-pchange-me-in-.env"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db-data:
